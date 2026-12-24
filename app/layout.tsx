@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import { Outfit, Source_Sans_3 } from "next/font/google";
+import { Roboto } from "next/font/google";
 import Nav from "@/components/Nav";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
-/** Heading font — geometric, modern */
-const outfit = Outfit({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-/** Body font — highly readable at small sizes */
-const sourceSans = Source_Sans_3({
+/** Body font — headings use Times New Roman, set in tailwind.config.ts */
+const roboto = Roboto({
   variable: "--font-body",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -34,7 +28,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${sourceSans.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${roboto.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-surface font-body text-ink">
         <Nav />

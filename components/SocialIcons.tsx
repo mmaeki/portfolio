@@ -30,7 +30,7 @@ function LinkedInIcon() {
 
 export default function SocialIcons() {
   return (
-    <div className="flex justify-center gap-6">
+    <div className="flex gap-6">
       <a
         href={siteConfig.github}
         target="_blank"

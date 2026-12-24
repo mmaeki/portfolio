@@ -10,12 +10,10 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <section className="mx-auto w-full max-w-content px-6 py-section">
+    <section className="w-full max-w-[88rem] px-6 py-16 md:px-20 md:py-section-lg">
       <SectionHeading
-        eyebrow="work"
         title="projects"
         description="a collection of what i've been up to lately"
-        centered
       />
 
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">

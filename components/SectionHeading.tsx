@@ -25,14 +25,10 @@ export default function SectionHeading({
       viewport={scrollRevealViewport}
       className={`mb-10 md:mb-12 ${centered ? "text-center" : ""}`}
     >
-      {eyebrow && (
-        <p className="mb-2 text-sm font-medium uppercase tracking-widest text-accent">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="font-heading text-3xl font-semibold tracking-tight text-primary md:text-4xl">
+      {eyebrow && <p className="mb-2 text-sm text-primary">{eyebrow}</p>}
+      <h1 className="font-heading text-[40px] leading-[1.12] tracking-[-0.02em] md:text-[58px]">
         {title}
-      </h2>
+      </h1>
       {description && (
         <p
           className={`mt-3 max-w-2xl text-lg text-ink-muted ${

@@ -15,24 +15,6 @@ export const fadeInUp: Variants = {
   },
 };
 
-/** Parent container — staggers child animations on enter */
-export const staggerContainer: Variants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
-};
-
-/** Each word/letter in AnimatedText animates with this variant */
-export const wordReveal: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
-  },
-};
-
 /** Smooth page enter — used in app/template.tsx */
 export const pageTransition: Variants = {
   hidden: { opacity: 0, y: 12 },

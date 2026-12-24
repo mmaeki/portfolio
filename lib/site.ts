@@ -3,17 +3,22 @@
 export const siteConfig = {
   /** Home page */
   name: "maggie zhang",
-  description: "currently working as an undergraduate researcher at mit's sensible city lab",
-  bio: [
-    "hi! i'm maggie, a sophomore at mit studying computer science and math",
-    "and interested in all things tech! other things i enjoy are",
-    "ranking tourist traps on beli, malcolm todd's latest album, and",
-    "a good cup of milk tea."
-  ].join(" "),
+  /** The big heading, one entry per line. The glowing word is picked out of it. */
+  glowingWord: "maggie",
+  headline: ["hi, i'm maggie,", "a cs + math student"],
+  description: "sophomore at mit, incoming swe intern @ ramp",
+  /** Small bullet points under the description */
+  enjoysLabel: "other things i enjoy:",
+  enjoys: [
+    "ranking nyc tourist traps on beli",
+    "teabydo's osmanthus rice mochi milk tea",
+    "malcolm todd's latest album",
+    "building cat-zillas squashing buildings apparently",
+  ],
 
   /** Contact page */
-  github: "https://github.com/mmaeki", 
-  linkedin: "https://www.linkedin.com/in/maggiejyzhang/", 
+  github: "https://github.com/mmaeki",
+  linkedin: "https://www.linkedin.com/in/maggiejyzhang/",
 } as const;
 
 export const navLinks = [

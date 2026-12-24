@@ -4,28 +4,25 @@ export const projects: Project[] = [
   {
     id: "project-1",
     title: "temp",
-    description:
-      "temp description",
-    imageGradient: "from-primary to-sage",
+    description: "temp description",
+    imageGradient: "from-accent-light to-accent",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki", 
+    githubUrl: "https://github.com/mmaeki",
   },
   {
     id: "project-2",
     title: "temp",
-    description:
-      "temp description",
-    imageGradient: "from-primary to-sage",
+    description: "temp description",
+    imageGradient: "from-sage-light to-sage",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki", 
+    githubUrl: "https://github.com/mmaeki",
   },
   {
     id: "project-3",
     title: "temp",
-    description:
-      "temp description",
-    imageGradient: "from-primary to-sage",
+    description: "temp description",
+    imageGradient: "from-surface-muted to-accent-light",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki", 
+    githubUrl: "https://github.com/mmaeki",
   },
 ];

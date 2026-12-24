@@ -1,18 +1,50 @@
-import AnimatedText from "@/components/AnimatedText";
+import Doodles from "@/components/Doodles";
+import City from "@/components/city/City";
 import { siteConfig } from "@/lib/site";
+
+/** Wraps the glowing word in a heading line, if the line has it. */
+function HeadlineLine({ line }: { line: string }) {
+  const { glowingWord } = siteConfig;
+  const at = line.indexOf(glowingWord);
+  if (at === -1) return line;
+
+  return (
+    <>
+      {line.slice(0, at)}
+      <span className="name-glow">{glowingWord}</span>
+      {line.slice(at + glowingWord.length)}
+    </>
+  );
+}
 
 export default function HomePage() {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col justify-center px-6 py-section md:min-h-[60vh] md:py-section-lg">
-      <AnimatedText
-        as="h1"
-        text={siteConfig.name}
-        className="font-heading text-4xl font-semibold tracking-tight text-primary md:text-5xl"
-      />
+    <section className="flex-1">
+      <Doodles />
+      <City />
 
-      <p className="mt-4 text-lg text-ink-muted">{siteConfig.description}</p>
+      {/* clicks and drags pass through the words to the city behind them */}
+      <div className="pointer-events-none absolute inset-x-6 top-21 z-10 max-w-[430px] text-cocoa md:top-1/2 md:right-auto md:left-20 md:-translate-y-[54%]">
+        <h1 className="font-heading text-[40px] leading-[1.12] tracking-[-0.02em] md:text-[58px]">
+          {siteConfig.headline.map((line) => (
+            <span key={line} className="block md:whitespace-nowrap">
+              <HeadlineLine line={line} />
+            </span>
+          ))}
+        </h1>
+        <p className="mt-3 leading-[1.65] italic md:mt-[22px] md:text-[clamp(13px,1.25vw,18px)] md:whitespace-nowrap">
+          {siteConfig.description}
+        </p>
 
-      <p className="mt-8 leading-relaxed text-ink-muted">{siteConfig.bio}</p>
+        <div className="mt-4 text-sm leading-[1.7] md:mt-7 md:text-[15px]">
+          <p>{siteConfig.enjoysLabel}</p>
+          <ul className="mt-1 list-disc pl-5 marker:text-accent">
+            {siteConfig.enjoys.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

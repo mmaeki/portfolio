@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ScrollReveal from "@/components/ScrollReveal";
+import SectionHeading from "@/components/SectionHeading";
 import SocialIcons from "@/components/SocialIcons";
-import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -10,14 +10,17 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col justify-center px-6 py-section md:min-h-[60vh]">
-      <ScrollReveal className="space-y-10 text-center">
-        <p className="text-lg text-ink-muted">
-          reach me at <b> magg1ezhang [at] mit [dot] edu </b>
+    <section className="w-full px-6 py-16 md:px-20 md:py-section-lg">
+      <SectionHeading title="contact" />
+
+      <ScrollReveal className="space-y-10 text-lg text-ink-muted">
+        <p>
+          reach me at{" "}
+          <b className="font-medium text-primary">magg1ezhang [at] mit [dot] edu</b>
         </p>
 
         <div className="space-y-4">
-          <p className="text-lg text-ink-muted">you can also find me on:</p>
+          <p>you can also find me on:</p>
           <SocialIcons />
         </div>
       </ScrollReveal>

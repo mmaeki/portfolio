@@ -27,17 +27,19 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
         className={`relative aspect-[16/10] bg-gradient-to-br ${project.imageGradient}`}
         aria-hidden
       >
-        <div className="absolute inset-0 flex items-center justify-center opacity-30">
-          <span className="font-heading text-4xl font-bold text-white">
-            {project.title.charAt(0)}
-          </span>
+        {/* a row of windows, like the houses in the city — they light up on hover */}
+        <div className="absolute inset-0 grid grid-cols-6 content-center justify-items-center gap-y-5 px-8">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              key={i}
+              className="h-7 w-5 rounded-[3px] bg-[#9a7f86] transition-colors duration-300 group-hover:bg-[#ffe9a0]"
+            />
+          ))}
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="font-heading text-xl font-semibold text-primary">
-          {project.title}
-        </h3>
+        <h2 className="font-heading text-2xl tracking-[-0.01em]">{project.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted">
           {project.description}
         </p>
@@ -58,9 +60,9 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-primary transition-colors hover:text-accent"
+            className="text-sm font-medium text-primary transition-colors hover:text-primary-dark"
           >
-            GitHub →
+            github →
           </Link>
         </div>
       </div>
