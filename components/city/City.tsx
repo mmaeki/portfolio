@@ -67,7 +67,7 @@ export default function City() {
 
   return (
     <div
-      className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+      className={`transition-opacity duration-250 ${ready ? "opacity-100" : "opacity-0"}`}
     >
       <div
         ref={host}

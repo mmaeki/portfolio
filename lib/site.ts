@@ -8,12 +8,13 @@ export const siteConfig = {
   headline: ["hi, i'm maggie,", "a cs + math student"],
   description: "sophomore at mit, incoming swe intern @ ramp",
   /** Small bullet points under the description */
-  enjoysLabel: "other things i enjoy:",
+  enjoysLabel: "currently:",
   enjoys: [
+    "on hackMIT's DevOps & corporate relations teams",
     "ranking nyc tourist traps on beli",
-    "teabydo's osmanthus rice mochi milk tea",
-    "malcolm todd's latest album",
-    "building cat-zillas squashing buildings apparently",
+    "drinking teabydo's osmanthus rice mochi milk tea",
+    "listening to malcolm todd's latest album on repeat",
+    "building cat-zillas squashing buildings?",
   ],
 
   /** Contact page */

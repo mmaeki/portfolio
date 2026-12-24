@@ -6,6 +6,13 @@
   --foreground: #241a1e;
 }
 
+/* room for the words beside the city: anything wider than a phone, except portrait tablets */
+@custom-variant beside {
+  @media (min-width: 960px), (min-width: 768px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -32,6 +39,28 @@ body {
 }
 
 /* ---------- home page city (components/city) ---------- */
+
+/* the words and doodles ease in while the city loads, so it all arrives as one */
+.enter-rise {
+  animation: enter-rise 0.8s ease-out backwards;
+}
+
+.enter-fade {
+  animation: enter-fade 0.8s ease-out backwards;
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
 
 /* the hint, which createCity.js keeps right under the map */
 .city-foot {
@@ -66,10 +95,11 @@ body {
 
 /* name in the heading */
 .name-glow {
+  color: #fcfaf3;
   text-shadow:
-    0 0 10px #e0b8c2,
+    0 0 10px #d79eac,
     0 0 24px #ff9db8,
-    0 0 46px #ec8975;
+    0 0 46px #e87a63;
 }
 
 /* the sparkles around the edges */
@@ -165,6 +195,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .enter-rise,
+  .enter-fade,
   .twinkle,
   .blink,
   .city-door[data-open] {

@@ -250,25 +250,25 @@ const phoneDoodles: Doodle[] = [
     kind: "star",
     color: "sage",
     size: 9,
-    at: { right: "30px", top: "250px" },
+    at: { right: "34px", top: "234px" },
     tilt: -10,
   },
   {
     kind: "sparkle",
     color: "berry",
     size: 8,
-    at: { right: "72px", top: "272px" },
+    at: { left: "190px", top: "238px" },
     filled: true,
   },
   {
     kind: "star",
     color: "butter",
     size: 10,
-    at: { left: "34px", top: "400px" },
+    at: { left: "34px", top: "390px" },
     filled: true,
     tilt: 12,
   },
-  { kind: "sparkle", color: "rose", size: 9, at: { right: "36px", top: "404px" } },
+  { kind: "sparkle", color: "rose", size: 9, at: { right: "36px", top: "384px" } },
 ];
 
 /** Repeatable "random" numbers between -0.5 and 0.5, so each doodle always wobbles the same way. */

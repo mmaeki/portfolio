@@ -20,11 +20,13 @@ function HeadlineLine({ line }: { line: string }) {
 export default function HomePage() {
   return (
     <section className="flex-1">
-      <Doodles />
+      <div className="enter-fade">
+        <Doodles />
+      </div>
       <City />
 
       {/* clicks and drags pass through the words to the city behind them */}
-      <div className="pointer-events-none absolute inset-x-6 top-21 z-10 max-w-[430px] text-cocoa md:top-1/2 md:right-auto md:left-20 md:-translate-y-[54%]">
+      <div className="enter-rise pointer-events-none absolute inset-x-6 top-21 z-10 max-w-[430px] text-cocoa md:top-28 beside:top-1/2 md:right-auto md:left-20 beside:-translate-y-[54%]">
         <h1 className="font-heading text-[40px] leading-[1.12] tracking-[-0.02em] md:text-[58px]">
           {siteConfig.headline.map((line) => (
             <span key={line} className="block md:whitespace-nowrap">
@@ -36,7 +38,7 @@ export default function HomePage() {
           {siteConfig.description}
         </p>
 
-        <div className="mt-4 text-sm leading-[1.7] md:mt-7 md:text-[15px]">
+        <div className="mt-4 text-[13px] leading-[1.7] md:mt-7 md:text-[clamp(13px,1.2vw,15px)]">
           <p>{siteConfig.enjoysLabel}</p>
           <ul className="mt-1 list-disc pl-5 marker:text-accent">
             {siteConfig.enjoys.map((item) => (

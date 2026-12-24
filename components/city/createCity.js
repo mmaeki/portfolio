@@ -1771,10 +1771,14 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     });
   }
 
+  // the words go above the city instead of beside it; the opposite of `beside` in globals.css
+  const stacked = matchMedia(
+    "(max-width: 767.98px), (max-width: 959.98px) and (orientation: portrait)",
+  );
   function resize() {
     const w = innerWidth,
       h = innerHeight,
-      narrow = w <= 800;
+      narrow = stacked.matches;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     const across = narrow ? w : w * 0.63; // how much of the page the city may fill
