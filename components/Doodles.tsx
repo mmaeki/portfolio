@@ -1,6 +1,6 @@
 /**
- * Hand-drawn stars, spirals and sparkles around the edges of the home page.
- * They sit behind the city, so the cat passes in front of them.
+ * Hand-drawn stars, spirals and sparkles around the edges of each page.
+ * On the home page they sit behind the city, so the cat passes in front of them.
  *
  * To add one, copy an entry in one of the lists below and change its spot.
  */
@@ -24,7 +24,7 @@ interface Doodle {
   tilt?: number;
 }
 
-const doodles: Doodle[] = [
+const homeEdges: Doodle[] = [
   // along the top
   {
     kind: "star",
@@ -105,7 +105,7 @@ const doodles: Doodle[] = [
 ];
 
 /** The columns down both sides: drawn smaller and fainter, so they stay in the background. */
-const sideDoodles: Doodle[] = [
+const homeSides: Doodle[] = [
   // left side
   {
     kind: "sparkle",
@@ -231,7 +231,7 @@ const sideDoodles: Doodle[] = [
 ];
 
 /** Phones have much less empty space, so they only get a few. */
-const phoneDoodles: Doodle[] = [
+const homePhone: Doodle[] = [
   {
     kind: "spiral",
     color: "rose",
@@ -269,6 +269,342 @@ const phoneDoodles: Doodle[] = [
     tilt: 12,
   },
   { kind: "sparkle", color: "rose", size: 9, at: { right: "36px", top: "384px" } },
+];
+
+/** Projects page: small, faint and uneven, mostly near the top corners with a few beside the cards. */
+const projectsScatter: Doodle[] = [
+  {
+    kind: "star",
+    color: "butter",
+    size: 8,
+    at: { left: "52px", top: "28px" },
+    filled: true,
+    tilt: -12,
+  },
+  {
+    kind: "sparkle",
+    color: "rose",
+    size: 7,
+    at: { left: "24px", top: "122px" },
+    tilt: 4,
+  },
+  {
+    kind: "spiral",
+    color: "sage",
+    size: 10,
+    at: { left: "158px", top: "110px" },
+    tilt: 30,
+  },
+  {
+    kind: "star",
+    color: "blush",
+    size: 7,
+    at: { left: "304px", top: "146px" },
+    tilt: 14,
+  },
+  {
+    kind: "sparkle",
+    color: "berry",
+    size: 6,
+    at: { left: "372px", top: "40px" },
+    filled: true,
+    tilt: 0,
+  },
+  {
+    kind: "star",
+    color: "rose",
+    size: 6,
+    at: { left: "42px", top: "268px" },
+    filled: true,
+    tilt: 16,
+  },
+  {
+    kind: "star",
+    color: "rose",
+    size: 9,
+    at: { right: "40px", top: "38px" },
+    tilt: 12,
+  },
+  {
+    kind: "spiral",
+    color: "berry",
+    size: 13,
+    at: { right: "122px", top: "88px" },
+    tilt: -25,
+  },
+  {
+    kind: "sparkle",
+    color: "butter",
+    size: 8,
+    at: { right: "204px", top: "34px" },
+    filled: true,
+    tilt: 6,
+  },
+  {
+    kind: "star",
+    color: "sage",
+    size: 8,
+    at: { right: "64px", top: "192px" },
+    filled: true,
+    tilt: -10,
+  },
+  {
+    kind: "sparkle",
+    color: "sage",
+    size: 6,
+    at: { right: "272px", top: "130px" },
+    filled: true,
+    tilt: 0,
+  },
+  {
+    kind: "spiral",
+    color: "blush",
+    size: 9,
+    at: { right: "178px", top: "218px" },
+    tilt: 80,
+  },
+  {
+    kind: "star",
+    color: "butter",
+    size: 6,
+    at: { right: "338px", top: "66px" },
+    filled: true,
+    tilt: 18,
+  },
+  {
+    kind: "sparkle",
+    color: "rose",
+    size: 7,
+    at: { right: "26px", top: "256px" },
+    tilt: -8,
+  },
+  {
+    kind: "sparkle",
+    color: "sage",
+    size: 7,
+    at: { left: "28px", top: "49%" },
+    filled: true,
+    tilt: 0,
+  },
+  {
+    kind: "star",
+    color: "butter",
+    size: 7,
+    at: { left: "50px", top: "81%" },
+    filled: true,
+    tilt: -14,
+  },
+  {
+    kind: "spiral",
+    color: "rose",
+    size: 9,
+    at: { right: "46px", top: "57%" },
+    tilt: 50,
+  },
+  {
+    kind: "sparkle",
+    color: "butter",
+    size: 7,
+    at: { right: "24px", top: "69%" },
+    tilt: 0,
+  },
+  {
+    kind: "star",
+    color: "blush",
+    size: 7,
+    at: { right: "50px", top: "92%" },
+    filled: true,
+    tilt: 10,
+  },
+];
+
+/** Projects page on phones: only the top right corner is free. */
+const projectsPhone: Doodle[] = [
+  {
+    kind: "spiral",
+    color: "rose",
+    size: 10,
+    at: { right: "58px", top: "84px" },
+    tilt: -25,
+  },
+  {
+    kind: "star",
+    color: "butter",
+    size: 7,
+    at: { right: "28px", top: "36px" },
+    filled: true,
+    tilt: 12,
+  },
+  {
+    kind: "sparkle",
+    color: "sage",
+    size: 7,
+    at: { right: "136px", top: "72px" },
+    filled: true,
+    tilt: 0,
+  },
+  {
+    kind: "star",
+    color: "blush",
+    size: 7,
+    at: { right: "24px", top: "142px" },
+    tilt: -10,
+  },
+  {
+    kind: "sparkle",
+    color: "berry",
+    size: 6,
+    at: { right: "104px", top: "132px" },
+    filled: true,
+    tilt: 0,
+  },
+];
+
+/** Contact page: one faint trail that curves around the bottom right corner and up the side. */
+const contactTrail: Doodle[] = [
+  {
+    kind: "sparkle",
+    color: "butter",
+    size: 7,
+    at: { left: "54%", top: "92%" },
+    filled: true,
+    tilt: 8,
+  },
+  {
+    kind: "star",
+    color: "sage",
+    size: 9,
+    at: { left: "60%", top: "87%" },
+    filled: true,
+    tilt: -16,
+  },
+  {
+    kind: "sparkle",
+    color: "rose",
+    size: 8,
+    at: { left: "65.5%", top: "92%" },
+    tilt: 6,
+  },
+  {
+    kind: "spiral",
+    color: "rose",
+    size: 14,
+    at: { left: "71%", top: "85%" },
+    tilt: 140,
+  },
+  {
+    kind: "star",
+    color: "butter",
+    size: 10,
+    at: { left: "77%", top: "89%" },
+    filled: true,
+    tilt: 14,
+  },
+  {
+    kind: "sparkle",
+    color: "berry",
+    size: 6,
+    at: { left: "80.5%", top: "79%" },
+    filled: true,
+    tilt: 0,
+  },
+  { kind: "star", color: "blush", size: 13, at: { left: "86%", top: "81%" }, tilt: 10 },
+  {
+    kind: "spiral",
+    color: "sage",
+    size: 15,
+    at: { left: "90%", top: "68%" },
+    tilt: 65,
+  },
+  {
+    kind: "sparkle",
+    color: "rose",
+    size: 10,
+    at: { left: "95%", top: "74%" },
+    tilt: -6,
+  },
+  {
+    kind: "star",
+    color: "berry",
+    size: 8,
+    at: { left: "94.5%", top: "56%" },
+    filled: true,
+    tilt: -12,
+  },
+  {
+    kind: "sparkle",
+    color: "butter",
+    size: 8,
+    at: { left: "90.5%", top: "48%" },
+    filled: true,
+    tilt: 5,
+  },
+  {
+    kind: "spiral",
+    color: "butter",
+    size: 13,
+    at: { left: "95.5%", top: "39%" },
+    tilt: 20,
+  },
+  {
+    kind: "star",
+    color: "rose",
+    size: 10,
+    at: { left: "92.5%", top: "28%" },
+    filled: true,
+    tilt: 18,
+  },
+  {
+    kind: "sparkle",
+    color: "sage",
+    size: 7,
+    at: { left: "96%", top: "19%" },
+    filled: true,
+    tilt: 4,
+  },
+];
+
+/** Contact page on phones: a short piece of the same trail, in the bottom right corner. */
+const contactPhone: Doodle[] = [
+  {
+    kind: "sparkle",
+    color: "butter",
+    size: 7,
+    at: { left: "50%", top: "93%" },
+    filled: true,
+    tilt: 8,
+  },
+  {
+    kind: "star",
+    color: "sage",
+    size: 8,
+    at: { left: "61%", top: "89%" },
+    filled: true,
+    tilt: -16,
+  },
+  {
+    kind: "spiral",
+    color: "rose",
+    size: 12,
+    at: { left: "75%", top: "91%" },
+    tilt: 140,
+  },
+  {
+    kind: "star",
+    color: "butter",
+    size: 9,
+    at: { left: "86%", top: "84%" },
+    filled: true,
+    tilt: 14,
+  },
+  {
+    kind: "sparkle",
+    color: "berry",
+    size: 7,
+    at: { left: "92%", top: "76%" },
+    filled: true,
+    tilt: 0,
+  },
 ];
 
 /** Repeatable "random" numbers between -0.5 and 0.5, so each doodle always wobbles the same way. */
@@ -326,15 +662,17 @@ const motion = { star: "blink", sparkle: "twinkle", spiral: "" };
 interface DoodleSetProps {
   items: Doodle[];
   className: string;
+  /** Changes the wobble, so two pages never draw quite the same shapes */
+  seed: number;
   /** Shrinks the whole set, line thickness included */
   scale?: number;
 }
 
-function DoodleSet({ items, className, scale = 1 }: DoodleSetProps) {
+function DoodleSet({ items, className, seed, scale = 1 }: DoodleSetProps) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none fixed inset-0 overflow-hidden ${className}`}
+      className={`pointer-events-none absolute inset-x-0 top-0 h-svh overflow-hidden ${className}`}
     >
       {items.map((doodle, i) => {
         const box = doodle.size * 4; // roomy, so the glow isn't cut off
@@ -353,12 +691,13 @@ function DoodleSet({ items, className, scale = 1 }: DoodleSetProps) {
             }}
             fill="none"
             stroke="currentColor"
-            strokeWidth={2.4}
+            // thinner on tiny spirals, so they don't fill in
+            strokeWidth={doodle.kind === "spiral" && doodle.size < 12 ? 1.3 : 2.4}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
             <path
-              d={draw(doodle, i + 1)}
+              d={draw(doodle, seed + i)}
               fill={doodle.filled ? "currentColor" : "none"}
               transform={`rotate(${doodle.tilt ?? 0})`}
             />
@@ -369,16 +708,48 @@ function DoodleSet({ items, className, scale = 1 }: DoodleSetProps) {
   );
 }
 
-export default function Doodles() {
+interface PageDoodles {
+  main: Doodle[];
+  sides: Doodle[];
+  phone: Doodle[];
+  seed: number;
+  /** Fades every doodle on the page */
+  faint?: boolean;
+}
+
+const pages: Record<"home" | "projects" | "contact", PageDoodles> = {
+  home: { main: homeEdges, sides: homeSides, phone: homePhone, seed: 1 },
+  projects: {
+    main: projectsScatter,
+    sides: [],
+    phone: projectsPhone,
+    seed: 101,
+    faint: true,
+  },
+  contact: {
+    main: contactTrail,
+    sides: [],
+    phone: contactPhone,
+    seed: 201,
+    faint: true,
+  },
+};
+
+/** Fills the first screen of a page and scrolls away with it. Put it before the content. */
+export default function Doodles({ page }: { page: keyof typeof pages }) {
+  const { main, sides, phone, seed, faint } = pages[page];
+  const fade = faint ? "opacity-50" : "";
+
   return (
-    <>
-      <DoodleSet items={doodles} className="hidden md:block" />
+    <div className="enter-fade">
+      <DoodleSet items={main} seed={seed} className={`hidden md:block ${fade}`} />
       <DoodleSet
-        items={sideDoodles}
+        items={sides}
+        seed={seed}
         className="hidden opacity-55 md:block"
         scale={0.7}
       />
-      <DoodleSet items={phoneDoodles} className="md:hidden" />
-    </>
+      <DoodleSet items={phone} seed={seed} className={`md:hidden ${fade}`} />
+    </div>
   );
 }

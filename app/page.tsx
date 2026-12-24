@@ -20,9 +20,7 @@ function HeadlineLine({ line }: { line: string }) {
 export default function HomePage() {
   return (
     <section className="flex-1">
-      <div className="enter-fade">
-        <Doodles />
-      </div>
+      <Doodles page="home" />
       <City />
 
       {/* clicks and drags pass through the words to the city behind them */}

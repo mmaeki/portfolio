@@ -6,7 +6,7 @@
   --foreground: #241a1e;
 }
 
-/* room for the words beside the city: anything wider than a phone, except portrait tablets */
+/* laptops and landscape tablets: room for the words beside the city, instead of above it */
 @custom-variant beside {
   @media (min-width: 960px), (min-width: 768px) and (orientation: landscape) {
     @slot;
