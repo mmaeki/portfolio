@@ -14,9 +14,11 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
  * @param {HTMLElement} options.door the glowing link, kept above its house
  * @param {(state: "ready" | "napping" | "away") => void} options.onHint
  * @param {(door: { words: string, href: string } | null) => void} options.onDoor
- * @returns {{ setSound: (on: boolean) => void, dispose: () => void }}
+ * @param {boolean} options.dark whether the page starts out dark
+ * @param {(dark: boolean) => void} options.onLights the cat has pulled the lamp string
+ * @returns {{ setSound: (on: boolean) => void, pullLamp: () => void, dispose: () => void }}
  */
-export function createCity({ host, foot, door, onHint, onDoor }) {
+export function createCity({ host, foot, door, onHint, onDoor, dark, onLights }) {
   const listeners = new AbortController(),
     { signal } = listeners;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +53,8 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
   controls.minPolarAngle = 0.65;
   controls.maxPolarAngle = 1.3;
 
-  scene.add(new THREE.HemisphereLight(0xfffaf5, 0xf3cfd6, 1.75));
+  const sky = new THREE.HemisphereLight(0xfffaf5, 0xf3cfd6, 1.75);
+  scene.add(sky);
   const sun = new THREE.DirectionalLight(0xfff4ea, 1.9);
   sun.position.set(-7, 13, 8);
   sun.castShadow = true;
@@ -85,6 +88,213 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
   const ball = (r) => new THREE.SphereGeometry(r, 28, 20);
   const tube = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
+
+  // ---------- the lamp: hangs over the middle of the map. The cat pulls its string to switch day and night ----------
+  const LAMP = new THREE.Vector3(0.75, 5.75, -0.55), // the bottom rim of the shade
+    STRING = 1.3,
+    CEILING = 7; // it swings from this far above the rim
+  const lamp = new THREE.Group();
+  lamp.position.copy(LAMP);
+  lamp.position.y += CEILING;
+  scene.add(lamp);
+  const inLamp = (geo, color, y) => {
+    const m = mesh(geo, color, 0, y - CEILING, 0, lamp);
+    m.castShadow = m.receiveShadow = false;
+    return m;
+  };
+  const lit = (color, emissive) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive,
+      emissiveIntensity: 0,
+      roughness: 0.6,
+    });
+  const lining = lit(C.cream, 0xffc873),
+    bulb = lit(0xfffaf2, 0xffe3a6);
+  lining.side = THREE.BackSide;
+
+  // the shade: patchwork panels with a scalloped hem, piped along the edges and stitched at the seams
+  const PANELS = 12,
+    patches = [0xdb93a0, C.berry, 0xeba9bf, C.wine, 0x85875a, 0xcb4f7c].map((c) =>
+      lit(c, c),
+    );
+  const onShade = (panel, u, v, out = 1) => {
+    // u goes across one panel, v from the top (0) to the hem (1)
+    const a = ((panel + u) / PANELS) * Math.PI * 2,
+      r = (0.5 + 0.46 * v) * out;
+    return new THREE.Vector3(
+      Math.sin(a) * r,
+      1 - v - 0.1 * Math.sin(u * Math.PI) * v ** 3,
+      Math.cos(a) * r,
+    );
+  };
+  for (let i = 0; i < PANELS; i++) {
+    const panel = new THREE.PlaneGeometry(1, 1, 8, 8),
+      { position, uv } = panel.attributes;
+    for (let k = 0; k < position.count; k++)
+      position.setXYZ(k, ...onShade(i, uv.getX(k), 1 - uv.getY(k)));
+    panel.computeVertexNormals();
+    inLamp(panel, patches[i % patches.length], 0);
+    inLamp(panel.clone().scale(0.97, 0.99, 0.97), lining, 0);
+    for (let k = 0; k < 9; k++) {
+      const stitch = new THREE.LineCurve3(
+        onShade(i, 0, (k + 0.2) / 9, 1.008),
+        onShade(i, 0, (k + 0.75) / 9, 1.008),
+      );
+      inLamp(new THREE.TubeGeometry(stitch, 1, 0.011, 5), C.cream, 0);
+    }
+  }
+  const hem = Array.from({ length: PANELS * 8 }, (_, k) =>
+    onShade(Math.floor(k / 8), (k % 8) / 8, 1),
+  );
+  inLamp(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hem, true), 288, 0.026, 7, true),
+    C.berry,
+    0,
+  );
+  inLamp(new THREE.TorusGeometry(0.5, 0.04, 10, 40).rotateX(Math.PI / 2), C.berry, 1);
+  inLamp(tube(0.48, 0.48, 0.02), C.wine, 1);
+  inLamp(tube(0.06, 0.09, 0.12), C.wine, 1.06);
+  inLamp(ball(0.2), bulb, 0.14);
+  // two cords: a long one that runs off the top of the page, and a short one that fades out,
+  // for small screens where the words are up there
+  const twist = (length) => {
+    // slanted stripes, so it looks like two strands wound together
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const g = c.getContext("2d"),
+      px = g.createImageData(32, 32);
+    for (let i = 0; i < 1024; i++) {
+      const [r, gr, b] =
+        ((i % 32) + (i >> 5)) % 32 < 16 ? [184, 69, 108] : [229, 155, 176];
+      px.data.set([r, gr, b, 255], i * 4);
+    }
+    g.putImageData(px, 0, 0);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(1, length / 0.22);
+    return map;
+  };
+  const longCord = inLamp(
+    tube(0.035, 0.035, 40, 8),
+    new THREE.MeshStandardMaterial({ map: twist(40), roughness: 0.85 }),
+    21.1,
+  );
+  const shortCord = inLamp(
+    tube(0.035, 0.035, 1.3, 8),
+    new THREE.MeshBasicMaterial({
+      map: twist(1.3),
+      vertexColors: true,
+      transparent: true,
+    }),
+    1.75,
+  );
+  {
+    const at = shortCord.geometry.attributes.position,
+      rgba = [];
+    for (let i = 0; i < at.count; i++) rgba.push(1, 1, 1, at.getY(i) > 0 ? 0 : 1);
+    shortCord.geometry.setAttribute("color", new THREE.Float32BufferAttribute(rgba, 4));
+  }
+  const string = inLamp(tube(0.016, 0.016, 1, 6), C.rose, 0),
+    knob = inLamp(ball(0.12), C.berry, 0);
+  // an invisible, roomier shape around it all, so it is easy to click
+  const lampTarget = inLamp(tube(0.95, 0.95, 2.7, 12), C.rose, -0.3);
+  lampTarget.visible = false;
+
+  const beam = new THREE.SpotLight(0xffcf94, 0, 0, 1.13, 0.9, 1.1);
+  beam.position.y = 0.1 - CEILING;
+  beam.target.position.y = -5 - CEILING;
+  beam.castShadow = true;
+  beam.shadow.mapSize.set(1024, 1024);
+  beam.shadow.camera.near = 0.5;
+  beam.shadow.camera.far = 20;
+  beam.shadow.normalBias = 0.04;
+  beam.shadow.radius = 5;
+  lamp.add(beam, beam.target);
+
+  // a soft halo around the bulb
+  const halo = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.2, 5.2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { strength: { value: 0 } },
+      vertexShader:
+        "varying vec2 at; void main() { at = uv * 2. - 1.; vec4 p = modelViewMatrix * vec4(0., 0., 0., 1.); p.xy += position.xy; gl_Position = projectionMatrix * p; }",
+      fragmentShader:
+        "varying vec2 at; uniform float strength; void main() { float k = max(0., 1. - length(at)); gl_FragColor = vec4(1., .78, .5, k * k * strength); }",
+    }),
+  );
+  halo.position.y = -CEILING;
+  lamp.add(halo);
+
+  // light spilling past the map onto the page
+  const pool = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 30),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { strength: { value: 0 } },
+      vertexShader:
+        "varying vec2 at; void main() { at = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+      fragmentShader:
+        "varying vec2 at; uniform float strength; void main() { float k = max(0., 1. - length(at)); gl_FragColor = vec4(1., .66, .5, k * k * strength); }",
+    }),
+  );
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = -0.66;
+  scene.add(pool);
+
+  let night = dark ? 1 : 0,
+    tug = 0, // how far down the string is pulled
+    swing = 0,
+    swingSpeed = 0,
+    flicker = null, // when it started
+    spark = 0; // the bulb's own light while it flickers, before the page goes dark
+  // the bulb catches, fades, and catches again: [until, how bright]
+  const STUTTER = [
+    [0.1, 0.75],
+    [0.24, 0.1],
+    [0.34, 0.6],
+    [0.5, 0.15],
+    [0.7, 1],
+  ];
+  function lights(dt) {
+    let want = 0;
+    if (flicker !== null) {
+      const beat = STUTTER.find(([until]) => now - flicker < until);
+      want = beat?.[1] ?? 1;
+      if (!beat) {
+        flicker = null;
+        flip();
+      }
+    }
+    // once the page is going dark the lamp stays on, so this only fades after `night` has taken over
+    spark = THREE.MathUtils.damp(spark, want, flicker !== null ? 32 : 3, dt);
+    night = calm ? +dark : THREE.MathUtils.damp(night, dark ? 1 : 0, 7, dt);
+    const mix = (day, dim) => day + (dim - day) * night;
+    sky.intensity = mix(1.75, 0.55);
+    sun.intensity = mix(1.9, 0.16);
+    rim.intensity = mix(1.6, 1.5);
+    beam.intensity = night * 27 + spark * (1 - night) * 9;
+    beam.shadow.intensity = night;
+    beam.shadow.autoUpdate = night > 0.01;
+    const glow = Math.max(night, spark);
+    lining.emissiveIntensity = glow * 0.9;
+    bulb.emissiveIntensity = glow * 1.6;
+    for (const m of patches) m.emissiveIntensity = glow * 0.5;
+    halo.material.uniforms.strength.value = glow * 0.6;
+    pool.material.uniforms.strength.value = night * 0.3;
+
+    swingSpeed += (-14 * swing - 1.1 * swingSpeed) * dt;
+    swing += swingSpeed * dt;
+    lamp.rotation.z = swing;
+    const drop = STRING + tug;
+    string.scale.y = drop;
+    string.position.y = -drop / 2 - CEILING;
+    knob.position.y = -drop - CEILING;
+  }
 
   // ---------- ground and river ----------
   const W = 13.4,
@@ -324,6 +534,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       glass,
       size: [sx, sy, sz],
       glow: 0,
+      evening: 0.45 + ((buildings.length * 0.37) % 1) * 0.35, // how brightly its windows are lit at night
       puff: 1,
       rush: 0,
       flat: 0,
@@ -712,24 +923,18 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     );
     return e;
   });
+  const eyeWhite = new THREE.MeshStandardMaterial({
+    color: 0xfff6d8,
+    emissive: 0xffe9a8,
+    emissiveIntensity: 0.25,
+    roughness: 0.4,
+  });
   const eyes = [-1, 1].map((s) => {
     const e = new THREE.Group();
     e.position.set(s * 0.23, 0.07, 0.455);
     e.rotation.y = s * 0.32;
     head.add(e);
-    mesh(
-      ball(0.135).scale(1, 1.05, 0.4),
-      new THREE.MeshStandardMaterial({
-        color: 0xfff6d8,
-        emissive: 0xffe9a8,
-        emissiveIntensity: 0.25,
-        roughness: 0.4,
-      }),
-      0,
-      0,
-      0,
-      e,
-    );
+    mesh(ball(0.135).scale(1, 1.05, 0.4), eyeWhite, 0, 0, 0, e);
     e.userData.pupil = mesh(ball(0.085).scale(1, 1.1, 0.35), 0x0d090b, 0, 0, 0.037, e);
     return e;
   });
@@ -1017,6 +1222,37 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       b.song = { out, began: now, leaned: b.touching, free: 0 };
     sounds[b.sound](o, t, b.note);
   }
+  function click() {
+    // the lamp's switch: a soft, wooden tick and tock
+    if (!audio || !soundOn) return;
+    const t = audio.currentTime;
+    for (const [at, f] of [
+      [0, 420],
+      [0.09, 300],
+    ]) {
+      tone(master, t + at, f, 0.07, 0.045, { attack: 0.006, bend: 0.7 });
+      noise(master, t + at, 700, 0.04, 0.03, { attack: 0.005 });
+    }
+  }
+  function flutter() {
+    // a warm hum that swells each time the bulb catches, with a tiny muffled tap as it does
+    if (!audio || !soundOn) return;
+    const t = audio.currentTime + 0.02,
+      soft = audio.createBiquadFilter();
+    soft.type = "lowpass";
+    soft.frequency.value = 420;
+    soft.Q.value = 0.5;
+    soft.connect(master);
+    for (const [at, len, vol] of [
+      [0, 0.22, 0.7],
+      [0.24, 0.24, 0.55],
+      [0.5, 0.9, 1],
+    ]) {
+      tone(soft, t + at, 147, len, 0.024 * vol, { attack: 0.07 });
+      tone(soft, t + at, 294, len * 0.8, 0.005 * vol, { attack: 0.07 });
+      noise(soft, t + at, 400, 0.07, 0.02 * vol, { attack: 0.02, q: 0.6 });
+    }
+  }
   function purr() {
     if (!audio || !soundOn) return;
     const t = audio.currentTime,
@@ -1170,7 +1406,14 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
   }
   let path = [],
     leg = 0;
+  // a click anywhere else on the map ends a nap; `step` lets the cat stand up before it sets off
+  function getUp() {
+    if (!curled) return;
+    curled = false;
+    onHint("ready");
+  }
   function travel(goal, look) {
+    getUp();
     if (trip) {
       trip.home = [goal, look];
       return;
@@ -1213,7 +1456,8 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     yawnAt = Infinity;
   };
   function leave() {
-    if (trip || curled) return;
+    if (trip) return;
+    getUp();
     trip = { phase: "out", at: now, home: null };
     follow([
       ...plan(closest((x, z) => Math.hypot(x - GATE.x, z - GATE.y))),
@@ -1284,7 +1528,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       cat.visible = false;
       onHint("away");
       next("away");
-    } else if (trip.phase === "away" && t > 5.5) {
+    } else if (trip.phase === "away" && t > (errand ? 1 : 5.5)) {
       const p = wayOut(),
         [goal, look] = trip.home ?? [
           closest((x, z) => Math.hypot(x - 0.75, z + 0.55)),
@@ -1303,11 +1547,98 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       travel(...home);
     }
   }
+
+  // ---------- pulling the lamp string: walk under it, crouch, leap, hang on for a moment, drop ----------
+  let errand = null;
+  const REACH = -2.45, // how far the front legs swing up,
+    STRETCH = 2.3, // how much longer they get,
+    PITCH = 0.6, // and how far the cat tips back
+    SHOULDER = [0.48, 0.8, 0.6], // where the reaching leg starts: out to the side and up the chest,
+    INWARD = -0.2; // negative: it splays out a little, so it passes beside the head instead of through it
+  // where the reaching paw ends up, from the cat's feet, if it faces `yaw` and reaches with its `side` (-1 or 1) paw
+  const pawAt = (side, yaw) =>
+    new THREE.Vector3(0, -0.49 * STRETCH, 0.06)
+      .applyEuler(new THREE.Euler(REACH, 0, -side * INWARD))
+      .add(new THREE.Vector3(side * SHOULDER[0], SHOULDER[1], SHOULDER[2]))
+      .multiplyScalar(BIG)
+      .applyEuler(new THREE.Euler(-PITCH, yaw, 0, "YXZ"));
+  const peakFor = (side, yaw) => {
+    const peak = LAMP.clone().sub(pawAt(side, yaw));
+    peak.y -= STRING;
+    return peak;
+  };
+  function flip() {
+    dark = !dark;
+    onLights(dark);
+  }
+  function pulled() {
+    click();
+    if (dark || calm) return flip(); // back on: straight away
+    flicker = now;
+    flutter();
+  }
+  function pullLamp() {
+    if (errand) return;
+    if (calm) return pulled();
+    if (trip?.phase === "out" && cat.position.z < 1.6) trip = null; // it hadn't left yet
+    // side-on to the viewer, so the leap is easy to see. `peak` puts the reaching paw on the knob
+    const yaw =
+        Math.atan2(camera.position.x - LAMP.x, camera.position.z - LAMP.z) + 1.15,
+      peak = peakFor(Math.sin(-1.15) >= 0 ? 1 : -1, yaw); // the side facing the viewer
+    errand = { phase: "walk", at: now, yaw, peak, up: 0, crouch: 0, reach: 0 };
+    travel(
+      closest((x, z) => Math.hypot(x - peak.x, z - peak.z)),
+      null,
+    );
+  }
+  function runErrand() {
+    const e = errand,
+      p = cat.position,
+      t = now - e.at,
+      part = (from, to) => THREE.MathUtils.clamp((t - from) / (to - from), 0, 1);
+    lastAction = now;
+    if (e.phase === "walk") {
+      if (!walking && !trip && curl < 0.15) e.phase = "aim";
+      return;
+    }
+    if (e.phase === "aim") {
+      if (Math.abs(turnTo(e.yaw, 0.09)) > 0.04) return;
+      // the paw nearer the viewer does the reaching, so the head doesn't hide it
+      const near = cat.worldToLocal(camera.position.clone()).x >= 0 ? 1 : 0;
+      Object.assign(e, {
+        phase: "jump",
+        at: now,
+        from: p.clone(),
+        near,
+        peak: peakFor(near ? 1 : -1, e.yaw),
+      });
+      return;
+    }
+    const falling = part(1.12, 1.44);
+    e.crouch =
+      Math.sin(part(0, 0.42) * Math.PI) + Math.sin(part(1.4, 1.72) * Math.PI) * 0.8;
+    e.up = t < 1.12 ? 1 - (1 - part(0.3, 0.7)) ** 2 : 1 - falling ** 2;
+    e.reach =
+      THREE.MathUtils.smoothstep(t, 0.24, 0.6) *
+      (1 - THREE.MathUtils.smoothstep(t, 1.12, 1.4));
+    if (t > 0.7 && t < 1.12) tug = 0.42 * THREE.MathUtils.smoothstep(t, 0.7, 0.9);
+    p.x = THREE.MathUtils.lerp(e.from.x, e.peak.x, e.up);
+    p.z = THREE.MathUtils.lerp(e.from.z, e.peak.z, e.up);
+    if (!e.pulled && t > 0.9) {
+      e.pulled = true;
+      pulled();
+    }
+    if (!e.dropped && t > 1.12) {
+      e.dropped = true;
+      swingSpeed = 0.16; // letting go sets the lamp swinging
+    }
+    if (t > 1.75) errand = null;
+  }
   const pose = () => {
     cat.updateMatrixWorld(true);
     for (const c of solidCat) c.part.localToWorld(c.p.copy(c.at));
   };
-  // click the cat to curl it up; it stays there until it is clicked again
+  // click the cat to curl it up; it stays there until it, or somewhere else on the map, is clicked
   function nap() {
     if (trip) return;
     curled = !curled;
@@ -1338,6 +1669,8 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     "pointermove",
     (e) => {
       aim(e);
+      renderer.domElement.style.cursor =
+        !e.buttons && ray.intersectObject(lampTarget).length ? "pointer" : "";
       ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -1), look);
     },
     { signal },
@@ -1349,6 +1682,8 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
   renderer.domElement.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     aim(e);
+    if (errand) return; // busy with the lamp
+    if (ray.intersectObject(lampTarget).length) return pullLamp();
     if (cat.visible && ray.intersectObject(cat, true).length) return nap();
     const hit = ray.intersectObjects(
       buildings.map((b) => b.g),
@@ -1361,7 +1696,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       b.hop = 1;
       ring(b);
       offer(b);
-      return curled || visit(b);
+      return visit(b);
     }
     offer(null);
     const p = new THREE.Vector3();
@@ -1376,8 +1711,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     if (
       ray.ray.intersectPlane(ground, p) &&
       Math.abs(p.x) < W / 2 + 0.5 &&
-      Math.abs(p.z) < D / 2 + 0.5 &&
-      !curled
+      Math.abs(p.z) < D / 2 + 0.5
     )
       go(p.x, p.z);
   });
@@ -1548,7 +1882,10 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       z * wide * (1 + k * 0.05),
     );
     b.glow = b.touching ? 1 : Math.max(0, b.glow - dt / 9);
-    b.glass.emissiveIntensity = Math.min(1, b.glow * 1.6) * 1.25;
+    b.glass.emissiveIntensity = Math.max(
+      night * b.evening,
+      Math.min(1, b.glow * 1.6) * (1.25 + night * 0.35),
+    );
   }
 
   const turnTo = (want, rate) => {
@@ -1577,7 +1914,10 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       const h = path[ahead],
         turn = left > 0.1 ? turnTo(Math.atan2(h.x - p.x, h.y - p.z), dt * 6) : 0;
       let v =
-        1.9 * Math.max(0.18, Math.cos(turn)) * Math.min(1, left * 1.6 + 0.25) * dt;
+        (errand ? 3.4 : 1.9) *
+        Math.max(0.18, Math.cos(turn)) *
+        Math.min(1, left * 1.6 + 0.25) *
+        dt;
       while (v > 0 && walking) {
         // move along the route itself, so nothing can hold the cat in place
         q = path[leg];
@@ -1593,7 +1933,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
           v = 0;
         }
       }
-      stride += dt * 9;
+      stride += dt * (errand ? 14 : 9);
       lastAction = now;
     } else if (facing) {
       const t = turnTo(Math.atan2(facing.x - p.x, facing.z - p.z), dt * 4);
@@ -1601,6 +1941,10 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       lastAction = now;
     }
     if (trip) outing();
+    if (errand) runErrand();
+    if (!errand || errand.dropped) tug = damp(tug, 0, 14, dt);
+    lights(dt);
+    eyeWhite.emissiveIntensity = 0.25 + night * 0.55;
     foot.toggleAttribute("data-under", cat.visible && p.z > 4.6); // the words step aside while the cat walks over them
     // paws follow the ground: up and over the bridge, and down off the edge of the map
     const fx = Math.sin(cat.rotation.y) * 0.72,
@@ -1610,6 +1954,9 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       hump = Math.max(0, groundAt(p.x, p.z) - (front + back) / 2);
     p.y = (front + back) / 2;
     cat.rotation.x = Math.atan2(back - front, 1.44);
+    const { up: air = 0, reach = 0, crouch = 0 } = errand ?? {};
+    if (air) p.y += (errand.peak.y - tug - p.y) * air;
+    cat.rotation.x -= reach * PITCH;
     swaying = damp(swaying, p.z > 1.9 && p.z < 5.6 ? 1 : 0, 6, dt); // tucks its feet in to fit between the rails
     curl = damp(curl, curled ? 1 : 0, 5, dt);
     const idle = now - lastAction,
@@ -1634,7 +1981,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       k = curlSide;
     body.position.y = damp(
       body.position.y,
-      -(curled ? 0.3 : loaf ? 0.4 : 0) +
+      -(curled ? 0.3 : loaf ? 0.4 : crouch * 0.45) +
         Math.abs(Math.sin(stride)) * 0.05 * gait +
         hump * 0.7,
       7,
@@ -1662,10 +2009,23 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
           : cushion(p.x + lx * c + lz * s, p.z - lx * s + lz * c) / BIG / 0.6;
       l.scale.y = damp(
         l.scale.y,
-        curled ? 0.3 : loaf ? 0.38 : 1 - Math.min(0.5, lift),
+        curled ? 0.3 : loaf ? 0.38 : 1 - Math.min(0.5, lift) - crouch * 0.45,
         14,
         dt,
       );
+      if (reach) {
+        // one front paw stretched up to the knob, the other bent at the chest, back legs kicked out behind
+        const lerp = THREE.MathUtils.lerp,
+          up = i === errand.near,
+          side = i ? 1 : -1;
+        if (i < 2)
+          l.position.x = lerp(l.position.x, side * (up ? SHOULDER[0] : 0.22), reach);
+        l.position.y = lerp(0.6, up ? SHOULDER[1] : 0.6, reach);
+        if (i < 2) l.position.z = lerp(0.55, up ? SHOULDER[2] : 0.55, reach);
+        l.rotation.x = lerp(l.rotation.x, up ? REACH : i < 2 ? -1.25 : 0.95, reach);
+        l.rotation.z = lerp(0, up ? -side * INWARD : 0, reach);
+        l.scale.y = lerp(l.scale.y, up ? STRETCH : i < 2 ? 0.72 : 1.1, reach);
+      }
     });
     tail[0].position.set(k * mix(0, 0.05), mix(0.95, 0.43), mix(-0.85, -0.9));
     tail.forEach((t, i) => {
@@ -1705,18 +2065,28 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
       head.rotation.y,
       curled
         ? k * 0.75
-        : trip
-          ? glance * 1.05
-          : awake
-            ? yaw * (walking ? 0.3 : 0.7)
-            : 0,
+        : errand && errand.phase !== "walk"
+          ? 0
+          : trip
+            ? glance * 1.05
+            : awake
+              ? yaw * (walking ? 0.3 : 0.7)
+              : 0,
       5,
       dt,
     );
     head.rotation.z = damp(head.rotation.z, curled ? -k * 0.22 : 0, 5, dt);
     head.rotation.x = damp(
       head.rotation.x,
-      yawn > 0.05 ? -0.42 * yawn : curled ? 0.2 : asleep ? 0.28 : 0,
+      errand && errand.phase !== "walk"
+        ? -0.35
+        : yawn > 0.05
+          ? -0.42 * yawn
+          : curled
+            ? 0.2
+            : asleep
+              ? 0.28
+              : 0,
       yawn > 0.05 ? 9 : 4,
       dt,
     );
@@ -1779,6 +2149,8 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     const w = innerWidth,
       h = innerHeight,
       narrow = stacked.matches;
+    longCord.visible = !narrow;
+    shortCord.visible = narrow;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     const across = narrow ? w : w * 0.63; // how much of the page the city may fill
@@ -1818,9 +2190,24 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
           high,
           ((1 - corner.set(b.x, b.top, b.z).project(camera).y) / 2) * innerHeight,
         );
-    const x =
-      ((corner.set(doorOf.x, 1, doorOf.z).project(camera).x + 1) / 2) * innerWidth;
-    door.style.transform = `translate(${Math.round(THREE.MathUtils.clamp(x - door.offsetWidth / 2, 8, innerWidth - door.offsetWidth - 8))}px, ${Math.round(Math.max(70, high - door.offsetHeight - 14))}px)`;
+    const onScreen = (x, y, z) => {
+      corner.set(x, y, z).project(camera);
+      return [((corner.x + 1) / 2) * innerWidth, ((1 - corner.y) / 2) * innerHeight];
+    };
+    const w = door.offsetWidth,
+      h = door.offsetHeight,
+      top = Math.max(70, high - h - 14);
+    let left = onScreen(doorOf.x, 1, doorOf.z)[0] - w / 2;
+    // step aside if the lamp is in the way
+    const [lampX, lampLow] = onScreen(LAMP.x, LAMP.y - STRING, LAMP.z),
+      lampHigh = onScreen(LAMP.x, LAMP.y + 1.15, LAMP.z)[1],
+      half = (lampLow - lampHigh) * 0.45 + 8;
+    if (top < lampLow && top + h > lampHigh)
+      left =
+        left + w / 2 < lampX
+          ? Math.min(left, lampX - half - w)
+          : Math.max(left, lampX + half);
+    door.style.transform = `translate(${Math.round(THREE.MathUtils.clamp(left, 8, innerWidth - w - 8))}px, ${Math.round(top)}px)`;
   }
   function placeHint() {
     let low = 0;
@@ -1852,6 +2239,7 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     audio?.close();
     scene.traverse((o) => {
       o.geometry?.dispose();
+      o.material?.map?.dispose();
       o.material?.dispose();
       if (o.isInstancedMesh) o.dispose();
     });
@@ -1859,5 +2247,5 @@ export function createCity({ host, foot, door, onHint, onDoor }) {
     renderer.forceContextLoss();
     renderer.domElement.remove();
   }
-  return { setSound, dispose };
+  return { setSound, pullLamp, dispose };
 }

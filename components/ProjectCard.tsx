@@ -24,15 +24,15 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
     >
       {/* Placeholder thumbnail — swap for <Image> when you have screenshots */}
       <div
-        className={`relative aspect-[16/10] bg-gradient-to-br ${project.imageGradient}`}
+        className={`relative aspect-[16/10] bg-gradient-to-br transition-[filter] duration-500 dark:brightness-75 ${project.imageGradient}`}
         aria-hidden
       >
-        {/* a row of windows, like the houses in the city — they light up on hover */}
+        {/* a row of windows, like the houses in the city — they light up on hover, and at night */}
         <div className="absolute inset-0 grid grid-cols-6 content-center justify-items-center gap-y-5 px-8">
           {Array.from({ length: 12 }, (_, i) => (
             <span
               key={i}
-              className="h-7 w-5 rounded-[3px] bg-[#9a7f86] transition-colors duration-300 group-hover:bg-[#ffe9a0]"
+              className="h-7 w-5 rounded-[3px] bg-[#9a7f86] transition-colors duration-300 group-hover:bg-[#ffe9a0] dark:bg-[#ffe9a0]"
             />
           ))}
         </div>

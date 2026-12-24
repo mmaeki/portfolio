@@ -4,6 +4,97 @@
 :root {
   --background: #fffdf8;
   --foreground: #241a1e;
+  --berry: #a82f5b;
+  --berry-strong: #7d2a47;
+  --cocoa: #502807;
+  --surface-muted: #f7e6dc;
+  --surface-elevated: #ffffff;
+  --ink-muted: #6d5c62;
+  --ink-subtle: #8f7d84;
+  --selection: #f6cdd3;
+  color-scheme: light;
+  transition:
+    --background 0.6s ease-out,
+    --foreground 0.6s ease-out,
+    --berry 0.6s ease-out,
+    --berry-strong 0.6s ease-out,
+    --cocoa 0.6s ease-out,
+    --surface-muted 0.6s ease-out,
+    --surface-elevated 0.6s ease-out,
+    --ink-muted 0.6s ease-out,
+    --ink-subtle 0.6s ease-out;
+}
+
+/* dark mode: on once the cat has pulled the lamp string (components/city) */
+[data-theme="dark"] {
+  --background: #1d151a;
+  --foreground: #f7ebe4;
+  --berry: #f291b2;
+  --berry-strong: #ffb9ce;
+  --cocoa: #f3dcc8;
+  --surface-muted: #3b2b33;
+  --surface-elevated: #2a1f26;
+  --ink-muted: #cdb9be;
+  --ink-subtle: #a28f96;
+  --selection: #7d2a47;
+  color-scheme: dark;
+}
+
+@custom-variant dark (&:where([data-theme="dark"] *));
+
+/* declaring these as colors lets the browser fade between the two sets */
+@property --background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffdf8;
+}
+
+@property --foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #241a1e;
+}
+
+@property --berry {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a82f5b;
+}
+
+@property --berry-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7d2a47;
+}
+
+@property --cocoa {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #502807;
+}
+
+@property --surface-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7e6dc;
+}
+
+@property --surface-elevated {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --ink-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6d5c62;
+}
+
+@property --ink-subtle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8f7d84;
 }
 
 /* laptops and landscape tablets: room for the words beside the city, instead of above it */
@@ -28,12 +119,12 @@ body {
 }
 
 ::selection {
-  background: #f6cdd3;
+  background: var(--selection);
 }
 
 /* Focus styles for keyboard navigation */
 :focus-visible {
-  outline: 2px solid #a82f5b;
+  outline: 2px solid var(--berry);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -73,7 +164,7 @@ body {
   align-items: baseline;
   white-space: nowrap;
   font-size: 14px;
-  color: #6d5c62;
+  color: var(--ink-muted);
   pointer-events: none;
   transition: opacity 0.35s;
 }
@@ -86,7 +177,7 @@ body {
 .city-foot button {
   padding: 6px 0;
   white-space: nowrap;
-  color: #a82f5b;
+  color: var(--berry);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -100,6 +191,13 @@ body {
     0 0 10px #d79eac,
     0 0 24px #ff9db8,
     0 0 46px #e87a63;
+}
+
+/* the email address on the contact page: a faint pink glow */
+.email-glow {
+  text-shadow:
+    0 0 8px rgb(255 140 175 / 0.45),
+    0 0 20px rgb(255 150 180 / 0.4);
 }
 
 /* the sparkles around the edges */
@@ -172,6 +270,19 @@ body {
   color: #8e1f47;
 }
 
+[data-theme="dark"] .city-door {
+  color: #ffe3ea;
+  text-shadow:
+    0 0 8px #d4517c,
+    0 0 20px #b8325f;
+  animation-name: none;
+}
+
+[data-theme="dark"] .city-door:hover,
+[data-theme="dark"] .city-door:focus-visible {
+  color: #ffffff;
+}
+
 @keyframes city-glow {
   50% {
     text-shadow:
@@ -201,5 +312,9 @@ body {
   .blink,
   .city-door[data-open] {
     animation: none;
+  }
+
+  :root {
+    transition: none;
   }
 }

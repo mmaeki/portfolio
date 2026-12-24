@@ -21,7 +21,7 @@ export const projects: Project[] = [
     id: "project-3",
     title: "temp",
     description: "temp description",
-    imageGradient: "from-surface-muted to-accent-light",
+    imageGradient: "from-[#f7e6dc] to-accent-light",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
     githubUrl: "https://github.com/mmaeki",
   },

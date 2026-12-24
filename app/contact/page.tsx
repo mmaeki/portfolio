@@ -19,7 +19,9 @@ export default function ContactPage() {
         <ScrollReveal className="space-y-10 text-lg text-ink-muted">
           <p>
             reach me at{" "}
-            <b className="font-medium text-primary">magg1ezhang [at] mit [dot] edu</b>
+            <b className="email-glow font-medium text-primary">
+              magg1ezhang [at] mit [dot] edu
+            </b>
           </p>
 
           <div className="space-y-4">

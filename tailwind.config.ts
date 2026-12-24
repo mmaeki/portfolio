@@ -8,11 +8,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // The var() ones change in dark mode: see the top of app/globals.css.
         // Taken from the city on the home page: berry roofs, pink walls, sage trees
         primary: {
-          DEFAULT: "#a82f5b",
+          DEFAULT: "var(--berry)",
           light: "#b8456c",
-          dark: "#7d2a47",
+          dark: "var(--berry-strong)",
         },
         accent: {
           DEFAULT: "#e59bb0",
@@ -24,16 +25,16 @@ const config: Config = {
           light: "#c3d4ae",
           dark: "#7f9669",
         },
-        cocoa: "#502807",
+        cocoa: "var(--cocoa)",
         surface: {
-          DEFAULT: "#fffdf8",
-          muted: "#f7e6dc",
-          elevated: "#ffffff",
+          DEFAULT: "var(--background)",
+          muted: "var(--surface-muted)",
+          elevated: "var(--surface-elevated)",
         },
         ink: {
-          DEFAULT: "#241a1e",
-          muted: "#6d5c62",
-          subtle: "#8f7d84",
+          DEFAULT: "var(--foreground)",
+          muted: "var(--ink-muted)",
+          subtle: "var(--ink-subtle)",
         },
       },
       fontFamily: {

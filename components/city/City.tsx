@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const hints = {
-  ready: "click the city to walk the cat, or the bridge to let it out. drag to turn it",
+  ready:
+    "click the city to walk the cat, the bridge to let it out, or the lamp for the lights. drag to turn it",
   napping: "shh, the cat is napping. click it to wake it up",
   away: "the cat went out. it will be back in a moment",
 };
@@ -14,7 +15,23 @@ interface Door {
   href: string;
 }
 
-type Controls = { setSound: (on: boolean) => void; dispose: () => void };
+interface Controls {
+  setSound: (on: boolean) => void;
+  pullLamp: () => void;
+  dispose: () => void;
+}
+
+/** Dark mode is `data-theme` on <html>: colors are in globals.css, and layout.tsx restores it on load. */
+const isDark = () => document.documentElement.dataset.theme === "dark";
+
+function setDark(dark: boolean) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  try {
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  } catch {
+    // storage is blocked: it still works, it just won't be remembered
+  }
+}
 
 /** The interactive map, plus the hint and the glowing link that follow it around. */
 export default function City() {
@@ -40,6 +57,8 @@ export default function City() {
           host: host.current,
           foot: foot.current,
           door: doorBox.current,
+          dark: isDark(),
+          onLights: setDark,
           onHint: setHint,
           onDoor: (next: Door | null) => {
             if (next) setDoor(next); // keep the old words while the link fades out
@@ -63,6 +82,12 @@ export default function City() {
   function toggleSound() {
     city.current?.setSound(!soundOn);
     setSoundOn(!soundOn);
+  }
+
+  /** The same as clicking the lamp. Without the map there is no cat to ask, so it just switches. */
+  function pullLamp() {
+    if (city.current) city.current.pullLamp();
+    else setDark(!isDark());
   }
 
   return (
@@ -95,6 +120,14 @@ export default function City() {
         <span>{hints[hint]}</span>
         <button type="button" onClick={toggleSound} disabled={!ready}>
           {soundOn ? "sound on" : "sound off"}
+        </button>
+        {/* the lamp is part of the drawing, so this is how it's reached by keyboard */}
+        <button
+          type="button"
+          onClick={pullLamp}
+          className="sr-only focus-visible:not-sr-only"
+        >
+          pull the lamp string
         </button>
       </div>
     </div>

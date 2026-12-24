@@ -51,7 +51,7 @@ const homeEdges: Doodle[] = [
     kind: "star",
     color: "blush",
     size: 9,
-    at: { left: "71%", top: "42px" },
+    at: { left: "78%", top: "36px" },
     filled: true,
     tilt: 20,
   },
@@ -225,7 +225,7 @@ const homeSides: Doodle[] = [
     kind: "spiral",
     color: "butter",
     size: 19,
-    at: { right: "76px", top: "92%" },
+    at: { right: "32px", top: "95%" },
     tilt: 120,
   },
 ];
