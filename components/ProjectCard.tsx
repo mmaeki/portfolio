@@ -44,26 +44,40 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
           {project.description}
         </p>
 
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
-          {project.techStack.map((tech) => (
-            <li
-              key={tech}
-              className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-muted"
-            >
-              {tech}
-            </li>
-          ))}
-        </ul>
+        {project.techStack.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
+            {project.techStack.map((tech) => (
+              <li
+                key={tech}
+                className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-muted"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="mt-6 flex gap-4">
-          <Link
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm font-medium text-primary transition-colors hover:text-primary-dark"
-          >
-            github →
-          </Link>
+          {project.liveUrl && (
+            <Link
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-medium text-primary transition-colors hover:text-primary-dark"
+            >
+              visit →
+            </Link>
+          )}
+          {project.githubUrl && (
+            <Link
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-medium text-primary transition-colors hover:text-primary-dark"
+            >
+              github →
+            </Link>
+          )}
         </div>
       </div>
     </motion.article>

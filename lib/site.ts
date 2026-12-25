@@ -13,7 +13,7 @@ export const siteConfig = {
     "on hackMIT's DevOps & corporate relations teams",
     "ranking nyc tourist traps on beli",
     "drinking teabydo's osmanthus rice mochi milk tea",
-    "listening to malcolm todd's latest album on repeat",
+    "listening to malcolm todd on repeat",
     "building cat-zillas squashing buildings?",
   ],
 

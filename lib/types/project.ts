@@ -7,5 +7,6 @@ export interface Project {
   /** Tailwind gradient classes for the placeholder thumbnail */
   imageGradient: string;
   techStack: string[];
-  githubUrl: string;
+  githubUrl?: string;
+  liveUrl?: string;
 }

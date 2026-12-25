@@ -2,27 +2,29 @@ import type { Project } from "@/lib/types/project";
 
 export const projects: Project[] = [
   {
-    id: "project-1",
-    title: "temp",
-    description: "temp description",
+    id: "matchmit",
+    title: "matchmit",
+    description:
+      "hinge for hackmit hackers — working on adding new features and improvements.",
     imageGradient: "from-accent-light to-accent",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki",
+    techStack: [
+      "React",
+      "Vite",
+      "Mantine",
+      "Flask",
+      "SQLAlchemy",
+      "Postgres",
+      "Docker",
+    ],
+    liveUrl: "https://match.hackmit.org/login",
   },
   {
-    id: "project-2",
-    title: "temp",
-    description: "temp description",
+    id: "flock",
+    title: "flock",
+    description:
+      "helps you plan trips by clustering destinations into daily itineraries with traffic-aware routes and an interactive map.",
     imageGradient: "from-sage-light to-sage",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki",
-  },
-  {
-    id: "project-3",
-    title: "temp",
-    description: "temp description",
-    imageGradient: "from-[#f7e6dc] to-accent-light",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "dnd-kit"],
-    githubUrl: "https://github.com/mmaeki",
+    techStack: ["Python", "HTML"],
+    githubUrl: "https://github.com/mmaeki/flock",
   },
 ];
