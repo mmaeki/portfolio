@@ -5,7 +5,7 @@ import SectionHeading from "@/components/SectionHeading";
 import SocialIcons from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "contact",
   description: "Get in touch via email, GitHub, or LinkedIn.",
 };
 

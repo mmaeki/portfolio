@@ -5,7 +5,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: "projects",
   description: "Selected front-end projects and experiments.",
 };
 

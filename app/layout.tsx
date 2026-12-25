@@ -14,8 +14,8 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} | Portfolio`,
-    template: `%s | ${siteConfig.name}`,
+    default: "mz",
+    template: "%s",
   },
   description: siteConfig.description,
 };
