@@ -252,21 +252,34 @@ export function createCity({ host, foot, door, onHint, onDoor, dark, onLights })
     swingSpeed = 0,
     flicker = null, // when it started
     spark = 0; // the bulb's own light while it flickers, before the page goes dark
-  // the bulb catches, fades, and catches again: [until, how bright]
-  const STUTTER = [
-    [0.1, 0.75],
-    [0.24, 0.1],
-    [0.34, 0.6],
-    [0.5, 0.15],
-    [0.7, 1],
-  ];
+  // the flicker, as [how long, how bright]: on, a short dip, on, a long dip, on,
+  // then two very quick dips, and on once more before the page goes dark
+  const stutter = (() => {
+    const steps = [
+      [0.07, 0.75],
+      [0.06, 0.1], // short
+      [0.08, 0.7],
+      [0.2, 0.1], // long
+      [0.08, 0.7],
+      [0.05, 0.1], // super short
+      [0.06, 0.7],
+      [0.05, 0.1], // super short
+      [0.09, 1],
+    ];
+    let t = 0;
+    return steps.map(([len, bright]) => [(t += len), bright]);
+  })();
   function lights(dt) {
     let want = 0;
     if (flicker !== null) {
-      const beat = STUTTER.find(([until]) => now - flicker < until);
+      const beat = stutter.find(([until]) => now - flicker < until);
       want = beat?.[1] ?? 1;
-      if (!beat) {
+      if (beat) {
+        // the name follows the bulb: white while it catches, pink while it dips
+        document.documentElement.dataset.flicker = beat[1] > 0.5 ? "lit" : "dim";
+      } else {
         flicker = null;
+        document.documentElement.removeAttribute("data-flicker");
         flip();
       }
     }
@@ -1243,11 +1256,16 @@ export function createCity({ host, foot, door, onHint, onDoor, dark, onLights })
     soft.frequency.value = 420;
     soft.Q.value = 0.5;
     soft.connect(master);
-    for (const [at, len, vol] of [
-      [0, 0.22, 0.7],
-      [0.24, 0.24, 0.55],
-      [0.5, 0.9, 1],
-    ]) {
+    // one swell each time the bulb catches, as long as that catch lasts
+    const catches = stutter.flatMap(([until, bright], i) => {
+      const at = i ? stutter[i - 1][0] : 0;
+      return bright > 0.5
+        ? [{ at, len: until - at, last: i === stutter.length - 1 }]
+        : [];
+    });
+    for (const [i, { at, len: held, last }] of catches.entries()) {
+      const len = last ? 0.55 : held,
+        vol = [0.7, 0.55, 0.45, 0.45, 1][i];
       tone(soft, t + at, 147, len, 0.024 * vol, { attack: 0.07 });
       tone(soft, t + at, 294, len * 0.8, 0.005 * vol, { attack: 0.07 });
       noise(soft, t + at, 400, 0.07, 0.02 * vol, { attack: 0.02, q: 0.6 });
@@ -1575,6 +1593,7 @@ export function createCity({ host, foot, door, onHint, onDoor, dark, onLights })
     click();
     if (dark || calm) return flip(); // back on: straight away
     flicker = now;
+    document.documentElement.dataset.flicker = "lit"; // the name flickers along, see globals.css
     flutter();
   }
   function pullLamp() {
@@ -2233,6 +2252,7 @@ export function createCity({ host, foot, door, onHint, onDoor, dark, onLights })
   });
 
   function dispose() {
+    document.documentElement.removeAttribute("data-flicker");
     listeners.abort();
     renderer.setAnimationLoop(null);
     controls.dispose();

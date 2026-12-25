@@ -185,12 +185,49 @@ body {
 }
 
 /* name in the heading */
+/* light mode: the same berry and faint pink glow as the email on the contact page */
 .name-glow {
+  color: var(--berry);
+  text-shadow:
+    0 0 10px rgb(255 140 175 / 0.45),
+    0 0 26px rgb(255 150 180 / 0.4);
+}
+
+/* dark mode: back to the pale letters and the stronger glow.
+   The fade matches the 0.6s the other text takes, so the name doesn't change ahead of it. */
+.name-glow {
+  transition:
+    color 0.6s ease-out,
+    text-shadow 0.6s ease-out;
+}
+
+[data-theme="dark"] .name-glow {
   color: #fcfaf3;
   text-shadow:
     0 0 10px #d79eac,
     0 0 24px #ff9db8,
     0 0 46px #e87a63;
+}
+
+/* while the lamp flickers on the way to dark mode, the name follows the bulb: white while it
+   catches, pink while it dips (components/city/createCity.js sets data-flicker) */
+[data-flicker] .name-glow {
+  transition: none; /* the steps should be sharp, not faded */
+}
+
+[data-flicker="lit"] .name-glow {
+  color: #fcfaf3;
+  text-shadow:
+    0 0 10px #d79eac,
+    0 0 24px #ff9db8,
+    0 0 46px #e87a63;
+}
+
+[data-flicker="dim"] .name-glow {
+  color: #a82f5b;
+  text-shadow:
+    0 0 10px rgb(255 140 175 / 0.45),
+    0 0 26px rgb(255 150 180 / 0.4);
 }
 
 /* the email address on the contact page: a faint pink glow */
@@ -314,7 +351,8 @@ body {
     animation: none;
   }
 
-  :root {
+  :root,
+  .name-glow {
     transition: none;
   }
 }
