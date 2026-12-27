@@ -3,10 +3,12 @@ import Doodles from "@/components/Doodles";
 import ScrollReveal from "@/components/ScrollReveal";
 import SectionHeading from "@/components/SectionHeading";
 import SocialIcons from "@/components/SocialIcons";
+import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "contact",
-  description: "Get in touch via email, GitHub, or LinkedIn.",
+  description: `get in touch with ${siteConfig.name} by email, github, or linkedin.`,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

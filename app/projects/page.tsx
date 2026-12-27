@@ -3,10 +3,12 @@ import Doodles from "@/components/Doodles";
 import ProjectCard from "@/components/ProjectCard";
 import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/lib/projects";
+import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "projects",
-  description: "Selected front-end projects and experiments.",
+  description: `projects by ${siteConfig.name}, including ${new Intl.ListFormat("en").format(projects.map(({ title }) => title))}.`,
+  alternates: { canonical: "/projects" },
 };
 
 export default function ProjectsPage() {

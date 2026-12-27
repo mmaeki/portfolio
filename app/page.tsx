@@ -1,6 +1,43 @@
+import type { Metadata } from "next";
 import Doodles from "@/components/Doodles";
 import City from "@/components/city/City";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteUrl } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+/** Tells search engines who the site is about, and which profiles are the same person */
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: siteConfig.name,
+      alternateName: "mz",
+    },
+    {
+      "@type": "ProfilePage",
+      url: siteUrl,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: {
+        "@type": "Person",
+        "@id": `${siteUrl}/#person`,
+        name: siteConfig.name,
+        description: siteConfig.searchDescription,
+        url: siteUrl,
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: "Massachusetts Institute of Technology",
+          sameAs: "https://www.mit.edu",
+        },
+        sameAs: [siteConfig.github, siteConfig.linkedin],
+      },
+    },
+  ],
+};
 
 /** Wraps the glowing word in a heading line, if the line has it. */
 function HeadlineLine({ line }: { line: string }) {
@@ -20,6 +57,12 @@ function HeadlineLine({ line }: { line: string }) {
 export default function HomePage() {
   return (
     <section className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <Doodles page="home" />
       <City />
 

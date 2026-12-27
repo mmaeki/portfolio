@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import Nav from "@/components/Nav";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 /** Body font — headings use Times New Roman, set in tailwind.config.ts */
@@ -13,11 +13,21 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "mz",
+    default: "maggie zhang",
     template: "%s",
   },
-  description: siteConfig.description,
+  description: siteConfig.searchDescription,
+  authors: [{ name: siteConfig.name, url: siteUrl }],
+  // link previews; the picture is app/opengraph-image.png
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: siteConfig.name,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 /** Runs before the first paint, so a page left in dark mode never flashes light */
